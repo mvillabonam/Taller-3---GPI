@@ -6,7 +6,6 @@ Applies normalization, feature engineering, and data quality transformations
 
 import pandas as pd
 import numpy as np
-from sklearn.preprocessing import StandardScaler, MinMaxScaler
 import os
 from datetime import datetime
 
@@ -64,21 +63,32 @@ def normalize_prices(df_assets):
     """Apply Z-score normalization to asset prices"""
     asset_cols = [col for col in df_assets.columns if col.startswith('Asset_')]
     
-    scaler = StandardScaler()
     df_normalized = df_assets.copy()
     
-    df_normalized[asset_cols] = scaler.fit_transform(df_assets[asset_cols])
+    # Z-score normalization: (x - mean) / std
+    for col in asset_cols:
+        mean = df_assets[col].mean()
+        std = df_assets[col].std()
+        df_normalized[col] = (df_assets[col] - mean) / std
     
     print(f"✓ Applied Z-score normalization to {len(asset_cols)} assets")
     
-    return df_normalized, scaler
+    return df_normalized
 
 def normalize_minmax(df, columns, range=(0, 1)):
     """Apply Min-Max scaling to specified columns"""
-    scaler = MinMaxScaler(feature_range=range)
     df_scaled = df.copy()
     
-    df_scaled[columns] = scaler.fit_transform(df[columns])
+    # Min-Max scaling: (x - min) / (max - min) * (range_max - range_min) + range_min
+    range_min, range_max = range
+    
+    for col in columns:
+        x_min = df[col].min()
+        x_max = df[col].max()
+        if x_max != x_min:  # Avoid division by zero
+            df_scaled[col] = (df[col] - x_min) / (x_max - x_min) * (range_max - range_min) + range_min
+        else:
+            df_scaled[col] = range_min
     
     return df_scaled
 
@@ -202,7 +212,7 @@ def main():
     # Normalization
     print("STEP 3: Normalization & Scaling")
     print("-"*70)
-    df_assets_normalized, price_scaler = normalize_prices(df_assets)
+    df_assets_normalized = normalize_prices(df_assets)
     
     # Normalize indicators (0-1 scale)
     indicator_cols = ['Market_Index', 'Risk_Free_Rate', 'Volatility_Index', 

@@ -160,8 +160,8 @@ df_indicators = pd.DataFrame({
 # 4. SAVE TO CSV FILES
 # ============================================================================
 
-# Create data/raw directory if it doesn't exist
-output_dir = os.path.join(os.path.dirname(__file__), '..', 'data', 'raw')
+# Create data/processed directory if it doesn't exist
+output_dir = os.path.join(os.path.dirname(__file__), '..', 'data', 'processed')
 os.makedirs(output_dir, exist_ok=True)
 
 # Save files
